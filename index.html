@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Planner</h1>
+      <nav class="tabs">
+        <button class="tab active" data-view="tasks">Task-uri</button>
+        <button class="tab" data-view="notes">Notițe</button>
+        <button class="tab" data-view="progress">Progres</button>
+      </nav>
+    </header>
+
+    <section id="tasks" class="view active">
+      <form id="task-form" class="row">
+        <input id="task-input" class="field" placeholder="Ce ai de făcut?" autocomplete="off" required>
+        <select id="task-priority" class="field select" aria-label="Prioritate">
+          <option value="high">Mare</option>
+          <option value="medium" selected>Medie</option>
+          <option value="low">Mică</option>
+        </select>
+        <button type="submit">Adaugă</button>
+      </form>
+      <ul id="task-list" class="list"></ul>
+      <p id="task-empty" class="empty">Niciun task încă.</p>
+    </section>
+
+    <section id="notes" class="view">
+      <form id="note-form">
+        <textarea id="note-input" class="field" rows="3" placeholder="Scrie o notiță..." required></textarea>
+        <button type="submit">Salvează</button>
+      </form>
+      <ul id="note-list" class="list"></ul>
+      <p id="note-empty" class="empty">Nicio notiță încă.</p>
+    </section>
+
+    <section id="progress" class="view">
+      <div class="stats">
+        <div class="stat"><span id="stat-done">0</span><small>finalizate</small></div>
+        <div class="stat"><span id="stat-open">0</span><small>rămase</small></div>
+        <div class="stat"><span id="stat-today">0</span><small>azi</small></div>
+      </div>
+      <div class="bar"><div id="bar-fill"></div></div>
+      <p id="bar-label" class="muted">0% finalizat</p>
+      <h2>Ultimele 7 zile</h2>
+      <div id="week" class="week"></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
