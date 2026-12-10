@@ -121,6 +121,10 @@ $('#note-form').addEventListener('submit', (e) => {
   saveNotes();
 });
 
+let editingNoteId = null; // notița deschisă acum pentru editare
+
+const formatDate = (ts) => new Date(ts).toLocaleString('ro-RO', { dateStyle: 'medium', timeStyle: 'short' });
+
 function renderNotes() {
   const list = $('#note-list');
   list.replaceChildren();
@@ -128,22 +132,88 @@ function renderNotes() {
     const li = document.createElement('li');
     li.className = 'item note';
 
+    if (n.id === editingNoteId) {
+      const editor = noteEditor(n);
+      li.append(editor);
+      list.append(li);
+      editor.querySelector('textarea').focus();
+      continue;
+    }
+
     const body = document.createElement('div');
     body.className = 'text';
     const p = document.createElement('p');
     p.textContent = n.text;
     const time = document.createElement('small');
     time.className = 'muted';
-    time.textContent = new Date(n.createdAt).toLocaleString('ro-RO', { dateStyle: 'medium', timeStyle: 'short' });
+    time.textContent = formatDate(n.createdAt) + (n.updatedAt ? ` · editat ${formatDate(n.updatedAt)}` : '');
     body.append(p, time);
 
-    li.append(body, deleteButton(() => {
+    const edit = document.createElement('button');
+    edit.className = 'edit';
+    edit.textContent = '✎';
+    edit.title = 'Editează';
+    edit.addEventListener('click', () => {
+      editingNoteId = n.id;
+      renderNotes();
+    });
+
+    li.append(body, edit, deleteButton(() => {
       notes = notes.filter((x) => x.id !== n.id);
       saveNotes();
     }));
     list.append(li);
   }
   $('#note-empty').hidden = notes.length > 0;
+}
+
+// Formularul de editare: Salvează păstrează textul nou, Anulează (sau Esc) renunță.
+function noteEditor(n) {
+  const form = document.createElement('form');
+  form.className = 'note-edit';
+
+  const area = document.createElement('textarea');
+  area.className = 'field';
+  area.rows = 3;
+  area.required = true;
+  area.value = n.text;
+
+  const cancelEdit = () => {
+    editingNoteId = null;
+    renderNotes();
+  };
+  area.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') cancelEdit();
+  });
+
+  const save = document.createElement('button');
+  save.type = 'submit';
+  save.textContent = 'Salvează';
+
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'secondary';
+  cancel.textContent = 'Anulează';
+  cancel.addEventListener('click', cancelEdit);
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  actions.append(cancel, save);
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = area.value.trim();
+    if (!text) return;
+    if (text !== n.text) {
+      n.text = text;
+      n.updatedAt = Date.now();
+    }
+    editingNoteId = null;
+    saveNotes();
+  });
+
+  form.append(area, actions);
+  return form;
 }
 
 // ---------- Progres ----------
